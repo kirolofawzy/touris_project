@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View All Customers</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        tr:hover {
+            background-color: #ddd;
+        }
+        .no-data {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        .actions {
+            margin-bottom: 20px;
+        }
+        .actions a {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            text-decoration: none;
+            margin-right: 10px;
+            border-radius: 4px;
+        }
+        .actions a:hover {
+            background-color: #45a049;
+        }
+        .search-form {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f5f5f5;
+            border-radius: 4px;
+        }
+        .search-form input {
+            padding: 8px;
+            width: 300px;
+            margin-right: 10px;
+        }
+        .search-form button {
+            padding: 8px 15px;
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .message {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="actions">
+        <a href="/add_customer">➕ Add New Customer</a>
+        <a href="/">🏠 Home</a>
+    </div>
+    
+    <h1>📋 All Customers</h1>
+    
+    {% if message %}
+    <div class="message {{ message_type }}">
+        {{ message }}
+    </div>
+    {% endif %}
+    
+    <!-- Search Form -->
+    <div class="search-form">
+        <form method="GET" action="/view_customers">
+            <input type="text" name="search" placeholder="Search by name or SSN..." 
+                   value="{{ search_query or '' }}">
+            <button type="submit">🔍 Search</button>
+            {% if search_query %}
+            <a href="/view_customers" style="margin-left: 10px;">Clear Search</a>
+            {% endif %}
+        </form>
+    </div>
+    
+    {% if customers %}
+    <div style="margin-bottom: 10px;">
+        <strong>Total Customers: {{ customers|length }}</strong>
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>SSN</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>PassportNumber</th>
+                <th>Phone</th>
+                <th>SocialStatus</th>
+                <th>DateOfBirth</th>
+                <th>Nationality</th>
+                <th>Gender</th>
+                <th>HealthStatus</th>
+                <th>City</th>
+                <th>Country</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for customer in customers %}
+            <tr>
+                <td>{{ customer.C_ID }}</td>
+                <td>{{ customer.C_SSN }}</td>
+                <td>{{ customer.C_Name }}</td>
+                <td>{{ customer.C_Email or '-' }}</td>
+                <td>{{ customer.C_PassportNumber or '-' }}</td>
+                <td>{{ customer.C_SocialStatus or '-' }}</td>
+                <td>{{ customer.C_DateOfBirth or '-' }}</td>
+                <td>{{ customer.Nationality or '-' }}</td>
+                <td>{{ customer.C_Gender or '-' }}</td> 
+                <td>{{ customer.C_HealthStatus or '-' }}</td> 
+                <td>{{ customer.City or '-' }}</td>
+                <td>{{ customer.Country or '-' }}</td>
+                <td>
+                    <a href="/update_customer?ssn={{ customer.C_SSN }}" style="background-color: #ff9800;">✏️ Edit</a>
+                    <a href="/delete_customer?ssn={{ customer.C_SSN }}" 
+                       onclick="return confirm('Are you sure you want to delete this customer?')"
+                       style="background-color: #f44336;">🗑️ Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="no-data">
+        <h3>No customers found</h3>
+        <p>{% if search_query %}No customers match your search "{{ search_query }}"{% else %}No customers in the database yet.{% endif %}</p>
+        <a href="/add_customer">Add your first customer</a>
+    </div>
+    {% endif %}
+</body>
+</html>
